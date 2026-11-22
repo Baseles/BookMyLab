@@ -115,4 +115,69 @@ router.post('/', async (req, res, next) => {
   }
 });
 
+// PUT /api/reservas/:id → actualizar una reserva
+// Llega de dos formas:
+//  1) Solo { estado }: los botones Aprobar, Rechazar o Cancelar.
+//  2) El formulario completo: cuando se le da a Editar.
+router.put('/:id', async (req, res, next) => {
+  try {
+    const reserva = await Reserva.findById(req.params.id);
+    if (!reserva || (!req.esAdmin && String(reserva.usuario) !== String(req.usuario._id))) {
+      return res.status(404).json({ mensaje: 'Reserva no encontrada' });
+    }
+
+    if (req.body.fecha === undefined) {
+      // 1) Solo cambia el estado. Un alumno solo puede cancelar.
+      if (!req.esAdmin && req.body.estado !== 'cancelada') {
+        return res.status(403).json({ mensaje: 'Solo el administrador puede aprobar o rechazar reservas' });
+      }
+      reserva.estado = req.body.estado;
+    } else {
+      // 2) Se editó el formulario: se vuelve a revisar que la sala esté libre
+      const inicio = juntarFechaHora(req.body.fecha, req.body.horaInicio);
+      const fin = juntarFechaHora(req.body.fecha, req.body.horaFin);
+
+      const choque = await buscarChoque(req.body.sala, inicio, fin, reserva._id);
+      if (choque) {
+        return res.status(409).json({
+          mensaje: 'La sala ya está reservada en ese horario',
+          campos: { horaInicio: 'Se cruza con otra reserva' },
+        });
+      }
+
+      reserva.sala = req.body.sala;
+      reserva.equipos = req.body.equipos || [];
+      reserva.inicio = inicio;
+      reserva.fin = fin;
+      reserva.asistentes = req.body.asistentes;
+      reserva.motivo = req.body.motivo;
+      if (req.esAdmin) {
+        reserva.usuario = req.body.usuario;
+        if (req.body.estado) reserva.estado = req.body.estado;
+      }
+    }
+
+    const reservaActualizada = await reserva.save(); // save() vuelve a correr las validaciones del modelo
+    res.status(200).json(reservaActualizada);
+  } catch (e) {
+    next(e);
+  }
+});
+
+// DELETE /api/reservas/:id → eliminar una reserva (solo admin)
+router.delete('/:id', async (req, res, next) => {
+  try {
+    if (!req.esAdmin) {
+      return res.status(403).json({ mensaje: 'Solo el administrador puede eliminar reservas' });
+    }
+    const reservaEliminada = await Reserva.findByIdAndDelete(req.params.id);
+    if (!reservaEliminada) {
+      return res.status(404).json({ mensaje: 'Reserva no encontrada' });
+    }
+    res.status(200).json({ mensaje: 'Reserva eliminada', reserva: reservaEliminada });
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;
