@@ -56,4 +56,21 @@ router.get('/', async (req, res, next) => {
   }
 });
 
+// GET /api/reservas/:id → una reserva
+router.get('/:id', async (req, res, next) => {
+  try {
+    const reserva = await Reserva.findById(req.params.id)
+      .populate('usuario', DATOS_USUARIO)
+      .populate('sala', DATOS_SALA)
+      .populate('equipos', DATOS_EQUIPOS);
+    // Si no existe, o no es suya (y no es admin), se responde igual: no encontrada
+    if (!reserva || (!req.esAdmin && String(reserva.usuario?._id) !== String(req.usuario._id))) {
+      return res.status(404).json({ mensaje: 'Reserva no encontrada' });
+    }
+    res.status(200).json(reserva);
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;
