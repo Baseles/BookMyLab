@@ -17,6 +17,19 @@ function juntarFechaHora(fecha, hora) {
   return new Date(`${fecha}T${hora}:00`);
 }
 
+// Busca otra reserva activa de la misma sala que se cruce con ese horario.
+// Dos horarios se cruzan si uno empieza antes de que el otro termine, y viceversa.
+async function buscarChoque(sala, inicio, fin, idQueNoCuenta) {
+  const filtro = {
+    sala: sala,
+    estado: { $in: ['pendiente', 'aprobada'] },
+    inicio: { $lt: fin },
+    fin: { $gt: inicio },
+  };
+  if (idQueNoCuenta) filtro._id = { $ne: idQueNoCuenta }; // al editar, no compararla consigo misma
+  return Reserva.findOne(filtro);
+}
+
 // GET /api/reservas → lista de reservas, con filtros
 // Ejemplo: /api/reservas?periodo=proximas&estado=pendiente
 router.get('/', async (req, res, next) => {
@@ -68,6 +81,35 @@ router.get('/:id', async (req, res, next) => {
       return res.status(404).json({ mensaje: 'Reserva no encontrada' });
     }
     res.status(200).json(reserva);
+  } catch (e) {
+    next(e);
+  }
+});
+
+// POST /api/reservas → crear una reserva (siempre empieza como "pendiente")
+router.post('/', async (req, res, next) => {
+  try {
+    const datos = {
+      usuario: req.esAdmin ? req.body.usuario : req.usuario._id, // un alumno reserva a su nombre
+      sala: req.body.sala,
+      equipos: req.body.equipos || [],
+      inicio: juntarFechaHora(req.body.fecha, req.body.horaInicio),
+      fin: juntarFechaHora(req.body.fecha, req.body.horaFin),
+      asistentes: req.body.asistentes,
+      motivo: req.body.motivo,
+    };
+
+    const choque = await buscarChoque(datos.sala, datos.inicio, datos.fin);
+    if (choque) {
+      return res.status(409).json({
+        mensaje: 'La sala ya está reservada en ese horario',
+        campos: { horaInicio: 'Se cruza con otra reserva' },
+      });
+    }
+
+    const nuevaReserva = new Reserva(datos);
+    const reservaGuardada = await nuevaReserva.save();
+    res.status(201).json(reservaGuardada);
   } catch (e) {
     next(e);
   }
