@@ -93,6 +93,3 @@ router.put('/:id', async (req,res, next) => {
 
 // DELETE /api/usuarios/:id 
 // eliminar un usuario y su historial de reservas
-
-
-
