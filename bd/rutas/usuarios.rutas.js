@@ -14,4 +14,37 @@ function quitarVacios(datos) {
     return datos;
 }
 
+// GET /api/usuarios → lista de usuarios, con filtros y orden
+
+router.get('/', async (req, res, next) => {
+  try {
+    const filtro = {};
+
+    // Búsqueda por nombre o No. de control
+    if (req.query.buscar) {
+      filtro.$or = [
+        { nombreCompleto: { $regex: req.query.buscar, $options: 'i' } },
+        { noControl: { $regex: req.query.buscar, $options: 'i' } },
+      ];
+    }
+    if (req.query.carrera) filtro.carrera = req.query.carrera;
+    if (req.query.rol) filtro.rol = req.query.rol;
+    if (req.query.activo === 'true') filtro.activo = true;
+    if (req.query.activo === 'false') filtro.activo = false;
+
+    let orden = { nombreCompleto: 1 };
+    if (req.query.orden === 'noControl') orden = { noControl: 1 };
+    if (req.query.orden === 'recientes') orden = { createdAt: -1 };
+
+    const usuarios = await Usuario.find(filtro)
+      .select('noControl nombreCompleto rol carrera semestre email activo') // proyección
+      .sort(orden);
+    res.status(200).json(usuarios);
+  } catch (e) {
+    next(e);
+  }
+});
+
+// GET /api/usuarios/:id  un usuario
+
 
