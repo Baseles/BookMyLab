@@ -64,9 +64,13 @@ router.get('/:id', async (req, res, next) => {
 
 router.post('/', async ( req, res, next) => {
   try{
+    const nuevoUsuario = new Usuario(quitarVacios(req.body));
+    const usuarioGuardado = await nuevoUsuario.save();
 
-
+    res.status(201).json(usuarioGuardado);
   } catch(e) {
-    
+    next(e);
   }
 })
+
+
