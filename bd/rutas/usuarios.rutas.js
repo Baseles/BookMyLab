@@ -45,6 +45,28 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-// GET /api/usuarios/:id  un usuario
+// GET /api/usuarios/:id → un usuario
+router.get('/:id', async (req, res, next) => {
+  try {
+    const usuario = await Usuario.findById(req.params.id);
+    if (!usuario) {
+      return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    }
+    res.status(200).json(usuario);
+  } catch (e) {
+    next(e);
+  }
+});
+
+// POST /api/usuarios → crear un usuario
+// La contraseña se guarda cifrada sola: 
+// el modelo lo hace antes de guardar (usuarioSchema.pre('save')).
+
+router.post('/', async ( req, res, next) => {
+  try{
 
 
+  } catch(e) {
+    
+  }
+})
