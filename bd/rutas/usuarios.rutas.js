@@ -93,3 +93,23 @@ router.put('/:id', async (req,res, next) => {
 
 // DELETE /api/usuarios/:id 
 // eliminar un usuario y su historial de reservas
+
+router.delete('/:id', async (req, res, next) => {
+  try {
+    // req.usuario es quien tiene la sesión iniciada (lo pone el middleware de autenticación)
+    if (req.params.id === String(req.usuario._id)) {
+      return res.status(409).json({ mensaje: 'No puedes eliminar tu propia cuenta' });
+    }
+
+    const usuarioEliminado = await Usuario.findByIdAndDelete(req.params.id);
+    if (!usuarioEliminado) {
+      return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    }
+    await Reserva.deleteMany({ usuario: req.params.id }); // sus reservas ya no tienen dueño
+    res.status(200).json({ mensaje: 'Usuario eliminado', usuario: usuarioEliminado });
+  } catch (e) {
+    next(e);
+  }
+});
+
+module.exports = router;
