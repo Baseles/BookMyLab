@@ -73,4 +73,26 @@ router.post('/', async ( req, res, next) => {
   }
 })
 
+router.put('/:id', async (req,res, next) => {
+  try{
+    const usuario = await Usuario.findById(req.params.id);
+    if( !usuario) {
+      return res.status(404).json({
+        mensaje: 'Usuario no encontrado' 
+      });
+    }
+
+    usuario.set(quitarVacios(req.boby));
+    const usuarioActualizado = await usuario.save();
+    res.status(200).json(usuarioActualizado);
+
+  }catch(e) {
+    next(e);
+  }
+})
+
+// DELETE /api/usuarios/:id 
+// eliminar un usuario y su historial de reservas
+
+
 
