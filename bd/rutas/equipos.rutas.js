@@ -81,4 +81,19 @@ router.put("/:id", async (req, res, next) => {
   }
 });
 
+// DELETE /api/equipos/:id → eliminar un equipo
+router.delete("/:id", async (req, res, next) => {
+  try {
+    const equipoEliminado = await Equipo.findByIdAndDelete(req.params.id);
+    if (!equipoEliminado) {
+      return res.status(404).json({ mensaje: "Equipo no encontrado" });
+    }
+    res
+      .status(200)
+      .json({ mensaje: "Equipo eliminado", equipo: equipoEliminado });
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;
