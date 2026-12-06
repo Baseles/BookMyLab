@@ -64,4 +64,21 @@ router.post("/", async (req, res, next) => {
   }
 });
 
+// PUT /api/equipos/:id → actualizar un equipo
+router.put("/:id", async (req, res, next) => {
+  try {
+    const equipoActualizado = await Equipo.findByIdAndUpdate(
+      req.params.id,
+      { $set: req.body },
+      { returnDocument: "after", runValidators: true },
+    ).populate("sala", "clave nombre edificio");
+    if (!equipoActualizado) {
+      return res.status(404).json({ mensaje: "Equipo no encontrado" });
+    }
+    res.status(200).json(equipoActualizado);
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;
