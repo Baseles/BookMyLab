@@ -37,4 +37,20 @@ router.get("/", async (req, res, next) => {
   }
 });
 
+// GET /api/equipos/:id → un equipo
+router.get("/:id", async (req, res, next) => {
+  try {
+    const equipo = await Equipo.findById(req.params.id).populate(
+      "sala",
+      "clave nombre edificio",
+    );
+    if (!equipo) {
+      return res.status(404).json({ mensaje: "Equipo no encontrado" });
+    }
+    res.status(200).json(equipo);
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;
