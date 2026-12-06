@@ -53,4 +53,15 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
+// POST /api/equipos → crear un equipo
+router.post("/", async (req, res, next) => {
+  try {
+    const nuevoEquipo = new Equipo(req.body);
+    const equipoGuardado = await nuevoEquipo.save();
+    res.status(201).json(equipoGuardado);
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;
