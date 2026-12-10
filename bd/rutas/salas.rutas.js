@@ -57,6 +57,22 @@ router.post('/', async (req, res, next) => {
   }
 });
 
+router.put('/:id', async (req, res, next) => {
+  try {
+    const salaActualizada = await Sala.findByIdAndUpdate(
+      req.params.id,
+      { $set: req.body },
+      { returnDocument: 'after', runValidators: true }
+    );
+    if (!salaActualizada) {
+      return res.status(404).json({ mensaje: 'Sala no encontrada' });
+    }
+    res.status(200).json(salaActualizada);
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;
 
 
