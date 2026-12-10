@@ -35,7 +35,17 @@ router.get('/', async (req, res, next) => {
   }
 });
 
-
+router.get('/:id', async (req, res, next) => {
+  try {
+    const sala = await Sala.findById(req.params.id);
+    if (!sala) {
+      return res.status(404).json({ mensaje: 'Sala no encontrada' });
+    }
+    res.status(200).json(sala);
+  } catch (e) {
+    next(e);
+  }
+});
 
 module.exports = router;
 
