@@ -47,6 +47,16 @@ router.get('/:id', async (req, res, next) => {
   }
 });
 
+router.post('/', async (req, res, next) => {
+  try {
+    const nuevaSala = new Sala(req.body);
+    const salaGuardada = await nuevaSala.save();
+    res.status(201).json(salaGuardada);
+  } catch (e) {
+    next(e);
+  }
+});
+
 module.exports = router;
 
 
