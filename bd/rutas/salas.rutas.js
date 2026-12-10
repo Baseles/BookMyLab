@@ -1,5 +1,6 @@
 const { Router } = require('express');
 const Sala = require('../modelos/sala.modelo');
+const Equipo = require('../modelos/equipo.modelo');
 
 const router = Router();
 
@@ -68,6 +69,24 @@ router.put('/:id', async (req, res, next) => {
       return res.status(404).json({ mensaje: 'Sala no encontrada' });
     }
     res.status(200).json(salaActualizada);
+  } catch (e) {
+    next(e);
+  }
+});
+
+router.delete('/:id', async (req, res, next) => {
+  try {
+    // No se puede borrar una sala que todavía tiene equipos guardados
+    const equipos = await Equipo.countDocuments({ sala: req.params.id });
+    if (equipos > 0) {
+      return res.status(409).json({ mensaje: `La sala tiene ${equipos} equipo(s). Muévelos a otra sala primero.` });
+    }
+
+    const salaEliminada = await Sala.findByIdAndDelete(req.params.id);
+    if (!salaEliminada) {
+      return res.status(404).json({ mensaje: 'Sala no encontrada' });
+    }
+    res.status(200).json({ mensaje: 'Sala eliminada', sala: salaEliminada });
   } catch (e) {
     next(e);
   }
