@@ -175,7 +175,17 @@ router.put('/:id', async (req, res, next) => {
       if (!req.esAdmin && req.body.estado !== 'cancelada') {
         return res.status(403).json({ mensaje: 'Solo el administrador puede aprobar o rechazar reservas' });
       }
+      //we esto es nuevo, es para el motivo de rechazo animo
       reserva.estado = req.body.estado;
+      if (req.body.estado === 'rechazada') {
+        if (!req.body.motivoRechazo || !req.body.motivoRechazo.trim()) {
+          return res.status(400).json({ mensaje: 'Indica el motivo del rechazo' });
+        }
+        reserva.motivoRechazo = req.body.motivoRechazo.trim();
+      } else {
+        reserva.motivoRechazo = undefined;
+      }
+      //
     } else {
       // 2) Se editó el formulario: se vuelve a revisar que la sala esté libre
       const inicio = juntarFechaHora(req.body.fecha, req.body.horaInicio);

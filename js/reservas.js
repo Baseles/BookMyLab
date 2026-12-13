@@ -154,15 +154,16 @@
         ${admin ? `<td data-label="Solicitante">${r.usuario
           ? `<div class="principal">${escapar(r.usuario.nombreCompleto)}</div><div class="sub"><span class="mono">${escapar(r.usuario.noControl)}</span>${r.usuario.carrera ? ` · ${escapar(r.usuario.carrera)}` : ` · ${escapar(capitalizar(r.usuario.rol))}`}</div>`
           : '<span class="sub">Usuario eliminado</span>'}</td>` : ''}
-        <td data-label="Detalle"><div>${escapar(r.motivo)}</div><div class="sub">${r.asistentes} ${r.asistentes === 1 ? 'persona' : 'personas'}${r.equipos?.length ? ` · ${r.equipos.map((e) => escapar(e.nombre)).join(', ')}` : ''}</div></td>
+        <td data-label="Detalle"><div>${escapar(r.motivo)}</div><div class="sub">${r.asistentes} ${r.asistentes === 1 ? 'persona' : 'personas'}${r.equipos?.length ? ` · ${r.equipos.map((e) => escapar(e.nombre)).join(', ')}` : ''}</div>${r.estado === 'rechazada' && r.motivoRechazo ? `<div class="sub" style="color:#f87171">Motivo del rechazo: ${escapar(r.motivoRechazo)}</div>` : ''}</td>
         <td data-label="Estado">${badge(estado)}</td>
         ${botonesFila(...botones)}
       </tr>`;
   }
 
-  async function cambiarEstado(item, estado, recargar, mensaje) {
+  async function cambiarEstado(item, estado, recargar, mensaje, extra = {}) {
+
     try {
-      await api(`/reservas/${item._id}`, { method: 'PUT', body: { estado } });
+      await api(`/reservas/${item._id}`, { method: 'PUT', body: { estado, ...extra } });
       toast(mensaje);
       await recargar();
       actualizarDisponibilidad();
@@ -227,10 +228,11 @@
     },
     acciones: {
       aprobar: (item, recargar) => cambiarEstado(item, 'aprobada', recargar, 'Reserva aprobada'),
-      rechazar: async (item, recargar) => {
-        if (await confirmar(`Se rechazará ${`la solicitud de ${item.usuario?.nombreCompleto ?? 'este usuario'}`}. El horario quedará libre.`, { titulo: '¿Rechazar reserva?', textoOk: 'Rechazar' })) {
-          await cambiarEstado(item, 'rechazada', recargar, 'Reserva rechazada');
-        }
+       rechazar: async (item, recargar) => {
+        const motivo = prompt('Motivo del rechazo (lo verá el solicitante):');
+        if (motivo === null) return;
+        if (!motivo.trim()) return toast('Escribe el motivo del rechazo', 'error');
+        await cambiarEstado(item, 'rechazada', recargar, 'Reserva rechazada', { motivoRechazo: motivo.trim() });
       },
       cancelar: async (item, recargar) => {
         if (await confirmar('La sala y el equipo quedarán libres en ese horario. Después podrás eliminarla del historial.', { titulo: '¿Cancelar reserva?', textoOk: 'Sí, cancelar' })) {
