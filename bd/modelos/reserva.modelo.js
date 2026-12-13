@@ -26,6 +26,8 @@ const reservaSchema = new mongoose.Schema(
       min: [1, 'Al menos 1 persona'],
     },
     motivo: {
+      //wee esto es nuevo wtf, es para el motivo del rechazo nmms
+      motivoRechazo: { type: String, trim: true, maxlength: [200, 'Máximo 200 caracteres'] },
       type: String,
       required: [true, 'El motivo es obligatorio'],
       trim: true,
