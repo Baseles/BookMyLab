@@ -2,9 +2,10 @@
 // (se conecta en rutas/index.js).
 const { Router } = require('express');
 
-const router = Router();
+const Usuario = require('../modelos/usuario.modelo');
+const Reserva = require('../modelos/reserva.modelo');
 
-module.exports = router;
+const router = Router();
 
 // Quitar los vacios asi que vere que hago con eso con el delete de datos
 function quitarVacios(datos) {
@@ -82,7 +83,7 @@ router.put('/:id', async (req,res, next) => {
       });
     }
 
-    usuario.set(quitarVacios(req.boby));
+    usuario.set(quitarVacios(req.body));
     const usuarioActualizado = await usuario.save();
     res.status(200).json(usuarioActualizado);
 
