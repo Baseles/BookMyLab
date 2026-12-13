@@ -4,6 +4,10 @@ const { Router } = require('express');
 const Reserva = require('../modelos/reserva.modelo');
 const Usuario = require('../modelos/usuario.modelo');
 
+//nuevo omg
+const Sala = require('../modelos/sala.modelo');
+const { REGLAS } = require('../config/catalogos');
+
 const router = Router();
 
 // Qué datos traer de cada relación (populate)
@@ -15,6 +19,38 @@ const DATOS_EQUIPOS = 'noInventario nombre tipo';
 // En la base se guardan como Date: esta función las junta.
 function juntarFechaHora(fecha, hora) {
   return new Date(`${fecha}T${hora}:00`);
+}
+
+//nuevo lol
+// Valida el horario de una reserva. Devuelve un mensaje de error o null si está bien.
+async function validarHorario(salaId, inicio, fin) {
+  if (Number.isNaN(inicio.getTime()) || Number.isNaN(fin.getTime())) {
+    return { campo: 'horaInicio', mensaje: 'Fecha u hora no válida' };
+  }
+  if (fin <= inicio) {
+    return { campo: 'horaFin', mensaje: 'La hora de fin debe ser después del inicio' };
+  }
+  if (inicio < new Date()) {
+    return { campo: 'horaInicio', mensaje: 'No puedes reservar en el pasado' };
+  }
+
+  const minutos = (fin - inicio) / 60000;
+  if (minutos < REGLAS.duracionMinimaMin) {
+    return { campo: 'horaFin', mensaje: `La reserva debe durar al menos ${REGLAS.duracionMinimaMin} minutos` };
+  }
+  if (minutos > REGLAS.duracionMaximaMin) {
+    return { campo: 'horaFin', mensaje: `La reserva puede durar máximo ${REGLAS.duracionMaximaMin / 60} horas` };
+  }
+
+  // Dentro del horario de la sala
+  const sala = await Sala.findById(salaId);
+  if (!sala) return { campo: 'sala', mensaje: 'La sala no existe' };
+
+  const hhmm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (hhmm(inicio) < sala.horaApertura || hhmm(fin) > sala.horaCierre) {
+    return { campo: 'horaInicio', mensaje: `La sala abre de ${sala.horaApertura} a ${sala.horaCierre}` };
+  }
+  return null;
 }
 
 // Busca otra reserva activa de la misma sala que se cruce con ese horario.
@@ -98,7 +134,15 @@ router.post('/', async (req, res, next) => {
       asistentes: req.body.asistentes,
       motivo: req.body.motivo,
     };
-
+    //nuevo omg
+    const errorHorario = await validarHorario(datos.sala, datos.inicio, datos.fin);
+    if (errorHorario) {
+      return res.status(400).json({
+        mensaje: errorHorario.mensaje,
+        campos: { [errorHorario.campo]: errorHorario.mensaje },
+      });
+    }
+    //
     const choque = await buscarChoque(datos.sala, datos.inicio, datos.fin);
     if (choque) {
       return res.status(409).json({
@@ -136,7 +180,15 @@ router.put('/:id', async (req, res, next) => {
       // 2) Se editó el formulario: se vuelve a revisar que la sala esté libre
       const inicio = juntarFechaHora(req.body.fecha, req.body.horaInicio);
       const fin = juntarFechaHora(req.body.fecha, req.body.horaFin);
-
+      //este pues nuevo w
+      const errorHorario = await validarHorario(req.body.sala, inicio, fin);
+      if (errorHorario) {
+        return res.status(400).json({
+          mensaje: errorHorario.mensaje,
+          campos: { [errorHorario.campo]: errorHorario.mensaje },
+        });
+      }
+      //
       const choque = await buscarChoque(req.body.sala, inicio, fin, reserva._id);
       if (choque) {
         return res.status(409).json({
