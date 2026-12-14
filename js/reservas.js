@@ -33,11 +33,26 @@
   const opcionesSala = salas.map((s) => ({ valor: s._id, texto: `${s.clave} · ${s.nombre} (${s.capacidad})` }));
 
   llenarSelect($('#sala'), opcionesSala, { vacio: salas.length ? 'Selecciona…' : 'No hay salas disponibles' });
-  const horas = [];
-  for (let m = 7 * 60; m <= 21 * 60; m += 15) horas.push(`${dos(Math.floor(m / 60))}:${dos(m % 60)}`);
-  llenarSelect($('#horaInicio'), horas, { vacio: 'Selecciona…' });
-  llenarSelect($('#horaFin'), horas, { vacio: 'Selecciona…' });
+
+    const horas = [];
+    for (let h = 7; h <= 23; h++) horas.push({ valor: dos(h), texto: `${h % 12 || 12} ${h < 12 ? 'am' : 'pm'}` });
+
+    for (const campo of ['horaInicio', 'horaFin']) {
+      const hora = form.elements[`${campo}H`];
+      const min = form.elements[`${campo}M`];
+      llenarSelect(hora, horas, { vacio: 'Hora' });
+      llenarSelect(min, ['00', '15', '30', '45']);
+
+      const unir = () => {
+        form.elements[campo].value = hora.value ? `${hora.value}:${min.value}` : '';
+        actualizarDisponibilidad();
+      };
+      hora.addEventListener('change', unir);
+      min.addEventListener('change', unir);
+    }
+
   llenarSelect($('#f-sala'), salas.map((s) => ({ valor: s._id, texto: `${s.clave} · ${s.nombre}` })), { vacio: 'Todas' });
+
   llenarSelect($('#f-estado'), cat.ESTADOS_RESERVA, { vacio: 'Todos' });
   if (admin) llenarSelect($('#estado'), cat.ESTADOS_RESERVA);
   if (!admin) $('#t-lista').textContent = 'Mis reservas';
@@ -217,8 +232,11 @@
       if (admin) f.elements.usuario.value = r.usuario?._id ?? '';
       f.elements.sala.value = r.sala?._id ?? '';
       f.elements.fecha.value = fechaISO(inicio);
-      f.elements.horaInicio.value = horaLocal(inicio);
-      f.elements.horaFin.value = horaLocal(new Date(r.fin));
+      for (const [campo, fecha] of [['horaInicio', inicio], ['horaFin', new Date(r.fin)]]) {
+          const valor = horaLocal(fecha);
+          f.elements[campo].value = valor;
+          [f.elements[`${campo}H`].value, f.elements[`${campo}M`].value] = valor.split(':');
+      }
       f.elements.asistentes.value = r.asistentes;
       f.elements.motivo.value = r.motivo;
       // Solo se muestran los estados a los que se puede pasar

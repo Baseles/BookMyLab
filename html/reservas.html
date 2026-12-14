@@ -70,14 +70,24 @@
               <input id="fecha" name="fecha" type="date" required>
               <p class="error" data-error-for="fecha"></p>
             </div>
-            <div class="campo campo--mitad">
-              <label for="horaInicio">Inicio</label>
-              <select id="horaInicio" name="horaInicio" required></select>
+            <div class="campo">
+              <label for="horaInicioH">Inicio</label>
+              <div style="display:flex; gap:0.5rem">
+                <select id="horaInicioH" name="horaInicioH" required></select>
+                <select id="horaInicioM" name="horaInicioM" aria-label="Minutos de inicio"></select>
+              </div>
+              <input name="horaInicio" hidden>
+              <p class="error" data-error-for="horaInicioH"></p>
               <p class="error" data-error-for="horaInicio"></p>
             </div>
-            <div class="campo campo--mitad">
-              <label for="horaFin">Fin</label>
-              <input id="horaFin" name="horaFin" type="time" required step="900">
+            <div class="campo">
+              <label for="horaFinH">Fin</label>
+              <div style="display:flex; gap:0.5rem">
+                <select id="horaFinH" name="horaFinH" required></select>
+                <select id="horaFinM" name="horaFinM" aria-label="Minutos de fin"></select>
+              </div>
+              <input name="horaFin" hidden>
+              <p class="error" data-error-for="horaFinH"></p>
               <p class="error" data-error-for="horaFin"></p>
             </div>
 
