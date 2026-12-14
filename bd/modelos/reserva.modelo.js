@@ -26,14 +26,14 @@ const reservaSchema = new mongoose.Schema(
       min: [1, 'Al menos 1 persona'],
     },
     motivo: {
-      //wee esto es nuevo wtf, es para el motivo del rechazo nmms
-      motivoRechazo: { type: String, trim: true, maxlength: [200, 'Máximo 200 caracteres'] },
       type: String,
       required: [true, 'El motivo es obligatorio'],
       trim: true,
       minlength: [5, 'Describe el motivo (mínimo 5 caracteres)'],
       maxlength: [200, 'Máximo 200 caracteres'],
     },
+    //wee esto es nuevo wtf, es para el motivo del rechazo nmms
+    motivoRechazo: { type: String, trim: true, maxlength: [200, 'Máximo 200 caracteres'] },
     estado: {
       type: String,
       enum: { values: ESTADOS_RESERVA, message: 'Estado no válido' },

@@ -45,7 +45,7 @@
 
     if (!correo) errores.email = 'Escribe tu correo institucional';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) errores.email = 'El correo no tiene un formato válido';
-    else if (!correo.endsWith(`@${DOMINIO_INSTITUCIONAL}`)) errores.email = `Usa tu correo institucional (@${DOMINIO_INSTITUCIONAL})`;
+    else if (!DOMINIOS_VALIDOS.some((d) => correo.endsWith(`@${d}`))) errores.email = 'Usa tu correo @ittepic.edu.mx o @campus.edu.mx';
 
     if (!clave) errores.password = 'Escribe tu contraseña';
     else if (clave.length < 8) errores.password = 'La contraseña tiene al menos 8 caracteres';

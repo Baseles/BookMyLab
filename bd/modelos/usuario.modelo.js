@@ -50,7 +50,7 @@ const usuarioSchema = new Schema(
       type: String,
       trim: true,
       lowercase: true,
-      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Correo electrónico inválido'],
+      match: [/^[^\s@]+@(ittepic|campus)\.edu\.mx$/, 'Usa tu correo @ittepic.edu.mx o @campus.edu.mx'],
       unique: true,
       sparse: true, // el correo es el usuario del login: no se repite
     },

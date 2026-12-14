@@ -121,7 +121,21 @@
   });
   form.elements.sala.addEventListener('change', () => pintarEquipos(datosFormulario(form).equipos || []));
 
-  /* ---------- Fila de la tabla ---------- */
+  //we esto es nuevo espara ver motivo de rechazo
+ function verMotivo(r) {
+    const dialogo = document.createElement('dialog');
+    dialogo.className = 'dialogo';
+    dialogo.innerHTML = `
+      <h2>Reserva rechazada</h2>
+      <p>${escapar(r.motivoRechazo || 'No se registró un motivo.')}</p>
+      <form method="dialog" class="form__acciones">
+        <button class="btn btn--primario">Entendido</button>
+      </form>`;
+    document.body.append(dialogo);
+    dialogo.addEventListener('close', () => dialogo.remove());
+    dialogo.showModal();
+  }
+
   function fila(r) {
     const inicio = new Date(r.inicio);
     const fin = new Date(r.fin);
@@ -131,7 +145,9 @@
 
     const botones = [];
     const cancelar = '<button type="button" class="btn btn--sm btn--peligro" data-accion="cancelar">Cancelar</button>';
-    if (admin) {
+    if (r.estado === 'rechazada') {
+      botones.push('<button type="button" class="btn btn--sm" data-accion="motivo">Ver motivo</button>');
+    } else if (admin) {
       if (activa && !terminada) {
         if (r.estado === 'pendiente') {
           botones.push('<button type="button" class="btn btn--sm btn--ok" data-accion="aprobar">Aprobar</button>');
@@ -142,7 +158,6 @@
         botones.push('eliminar');
       }
     } else if (activa && !terminada) {
-      // El alumno edita solo mientras está pendiente; una aprobada solo se puede cancelar
       if (r.estado === 'pendiente') botones.push('editar');
       botones.push(cancelar);
     }
@@ -154,7 +169,7 @@
         ${admin ? `<td data-label="Solicitante">${r.usuario
           ? `<div class="principal">${escapar(r.usuario.nombreCompleto)}</div><div class="sub"><span class="mono">${escapar(r.usuario.noControl)}</span>${r.usuario.carrera ? ` · ${escapar(r.usuario.carrera)}` : ` · ${escapar(capitalizar(r.usuario.rol))}`}</div>`
           : '<span class="sub">Usuario eliminado</span>'}</td>` : ''}
-        <td data-label="Detalle"><div>${escapar(r.motivo)}</div><div class="sub">${r.asistentes} ${r.asistentes === 1 ? 'persona' : 'personas'}${r.equipos?.length ? ` · ${r.equipos.map((e) => escapar(e.nombre)).join(', ')}` : ''}</div>${r.estado === 'rechazada' && r.motivoRechazo ? `<div class="sub" style="color:#f87171">Motivo del rechazo: ${escapar(r.motivoRechazo)}</div>` : ''}</td>
+        <td data-label="Detalle"><div>${escapar(r.motivo)}</div><div class="sub">${r.asistentes} ${r.asistentes === 1 ? 'persona' : 'personas'}${r.equipos?.length ? ` · ${r.equipos.map((e) => escapar(e.nombre)).join(', ')}` : ''}</div>${admin && r.estado === 'rechazada' && r.motivoRechazo ? `<div class="sub" style="color:#f87171">Motivo del rechazo: ${escapar(r.motivoRechazo)}</div>` : ''}</td>
         <td data-label="Estado">${badge(estado)}</td>
         ${botonesFila(...botones)}
       </tr>`;
@@ -239,6 +254,7 @@
           await cambiarEstado(item, 'cancelada', recargar, 'Reserva cancelada');
         }
       },
+      motivo: (item) => verMotivo(item), 
     },
   });
 
@@ -251,5 +267,18 @@
 
   pintarEquipos();
   actualizarDisponibilidad();
+
+  if (admin) $('#ver-rechazos').addEventListener('click', () => {
+    $('#filtros').reset(); // el reset vuelve a cargar la tabla
+    $('#f-estado').value = 'rechazada';
+    $('#f-periodo').value = '';
+  });
+
+
+  if (admin) $('#ver-rechazos').addEventListener('click', () => {
+    $('#filtros').reset();
+    $('#f-estado').value = 'rechazada';
+    $('#f-periodo').value = '';
+  });
   crud.cargar();
 })();

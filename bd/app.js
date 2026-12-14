@@ -1,4 +1,4 @@
-process.env.TZ = 'America/Mexico_City';
+process.env.TZ = 'America/Mazatlan';
 require('dotenv').config({ path: require('path').join(__dirname, '.env'), quiet: true });
 
 const path = require('path');

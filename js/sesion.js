@@ -2,7 +2,8 @@
 // y la parte derecha de la barra superior (nombre, cambiar tema, cerrar sesión).
 
 // Dominio del correo institucional. Cámbialo por el de tu escuela.
-const DOMINIO_INSTITUCIONAL = 'campus.edu.mx';
+const DOMINIO_INSTITUCIONAL = 'ittepic.edu.mx';
+const DOMINIOS_VALIDOS = ['ittepic.edu.mx', 'campus.edu.mx'];
 
 const CLAVE_SESION = 'bookmylab.sesion';
 const NOMBRES_ROL = { admin: 'Administrador', alumno: 'Alumno', docente: 'Docente' };

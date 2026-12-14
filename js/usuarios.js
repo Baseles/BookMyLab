@@ -35,8 +35,8 @@
       email.dataset.sugerido = email.value;
     }
   });
-  form.elements.email.pattern = `[^\\s@]+@${DOMINIO_INSTITUCIONAL.replace(/[.\-]/g, '\\$&')}`;
-  form.elements.email.dataset.msg = `Debe ser un correo @${DOMINIO_INSTITUCIONAL}`;
+  form.elements.email.pattern = `[^\\s@]+@(${DOMINIOS_VALIDOS.join('|').replaceAll('.', '\\.')})`;
+  form.elements.email.dataset.msg = 'Debe ser un correo @ittepic.edu.mx o @campus.edu.mx';
   $$('input[name="rol"]').forEach((r) => r.addEventListener('change', aplicarRol));
   form.addEventListener('reset', () => setTimeout(aplicarRol));
 

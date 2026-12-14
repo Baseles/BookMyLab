@@ -114,7 +114,11 @@
       </section>
 
       <section class="panel" aria-labelledby="t-lista">
-        <div class="panel__cab"><h2 id="t-lista">Agenda de reservas</h2><span class="contador" data-contador></span></div>
+        <div class="panel__cab">
+          <h2 id="t-lista">Agenda de reservas</h2>
+          <button type="button" class="btn btn--sm" id="ver-rechazos" data-roles="admin">Historial de rechazos</button>
+          <span class="contador" data-contador></span>
+        </div>
         <form id="filtros" class="filtros" role="search" aria-label="Filtrar reservas">
           <div class="campo" data-roles="admin"><label for="f-noControl">No. de control</label><input id="f-noControl" name="noControl" inputmode="numeric" placeholder="2340…"></div>
           <div class="campo"><label for="f-fecha">Fecha</label><input id="f-fecha" name="fecha" type="date"></div>

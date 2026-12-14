@@ -232,6 +232,10 @@ router.delete('/:id', async (req, res, next) => {
     if (!req.esAdmin) {
       return res.status(403).json({ mensaje: 'Solo el administrador puede eliminar reservas' });
     }
+    const reserva = await Reserva.findById(req.params.id);
+    if (reserva?.estado === 'rechazada') {
+      return res.status(409).json({ mensaje: 'Las reservas rechazadas se conservan como historial' });
+    }
     const reservaEliminada = await Reserva.findByIdAndDelete(req.params.id);
     if (!reservaEliminada) {
       return res.status(404).json({ mensaje: 'Reserva no encontrada' });
