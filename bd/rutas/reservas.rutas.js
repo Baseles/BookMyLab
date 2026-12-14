@@ -27,6 +27,9 @@ async function validarHorario(salaId, inicio, fin) {
   if (Number.isNaN(inicio.getTime()) || Number.isNaN(fin.getTime())) {
     return { campo: 'horaInicio', mensaje: 'Fecha u hora no válida' };
   }
+  if (inicio.getMinutes() % 15 !== 0 || fin.getMinutes() % 15 !== 0) {
+    return { campo: 'horaInicio', mensaje: 'Solo se permiten los minutos 00, 15, 30 o 45' };
+  }
   if (fin <= inicio) {
     return { campo: 'horaFin', mensaje: 'La hora de fin debe ser después del inicio' };
   }

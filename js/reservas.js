@@ -31,7 +31,12 @@
   }
 
   const opcionesSala = salas.map((s) => ({ valor: s._id, texto: `${s.clave} · ${s.nombre} (${s.capacidad})` }));
+
   llenarSelect($('#sala'), opcionesSala, { vacio: salas.length ? 'Selecciona…' : 'No hay salas disponibles' });
+  const horas = [];
+  for (let m = 7 * 60; m <= 21 * 60; m += 15) horas.push(`${dos(Math.floor(m / 60))}:${dos(m % 60)}`);
+  llenarSelect($('#horaInicio'), horas, { vacio: 'Selecciona…' });
+  llenarSelect($('#horaFin'), horas, { vacio: 'Selecciona…' });
   llenarSelect($('#f-sala'), salas.map((s) => ({ valor: s._id, texto: `${s.clave} · ${s.nombre}` })), { vacio: 'Todas' });
   llenarSelect($('#f-estado'), cat.ESTADOS_RESERVA, { vacio: 'Todos' });
   if (admin) llenarSelect($('#estado'), cat.ESTADOS_RESERVA);
